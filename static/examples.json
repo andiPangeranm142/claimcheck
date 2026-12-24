@@ -1,0 +1,110 @@
+[
+ {
+  "id": "CCR009",
+  "label": "Meets the threshold",
+  "name": "Peanuts",
+  "front": "examples/CCR009-front.jpg",
+  "nutrition": "examples/CCR009-nutrition.jpg",
+  "source": "https://world.openfoodfacts.org/product/0688267181627",
+  "read": {
+   "protein_per_100g": null,
+   "energy_kcal_per_100g": null,
+   "protein_per_serving_g": 8,
+   "energy_kcal_per_serving": 170,
+   "serving_size_g": 28,
+   "evidence_quotes": [
+    "Serving size 3 Tbsp (28g)",
+    "Calories 170",
+    "Protein 8g"
+   ],
+   "readable": true,
+   "claim_text": null
+  },
+  "pct": 18.82,
+  "route": "per_serving",
+  "latency_s": 4.8,
+  "cost_usd": 0.0009,
+  "front_remote": "https://images.openfoodfacts.org/images/products/068/826/718/1627/front_en.3.400.jpg",
+  "nutrition_remote": "https://images.openfoodfacts.org/images/products/068/826/718/1627/nutrition_en.5.400.jpg"
+ },
+ {
+  "id": "CCR010",
+  "label": "Below the threshold",
+  "name": "Cereal",
+  "front": "examples/CCR010-front.jpg",
+  "nutrition": "examples/CCR010-nutrition.jpg",
+  "source": "https://world.openfoodfacts.org/product/0042400069386",
+  "read": {
+   "protein_per_100g": null,
+   "energy_kcal_per_100g": 400,
+   "protein_per_serving_g": 2,
+   "energy_kcal_per_serving": 130,
+   "serving_size_g": 34,
+   "evidence_quotes": [
+    "Serving Size: 1 cup (34g)",
+    "Calories 130",
+    "Protein 2g",
+    "énergie 400Kcal"
+   ],
+   "readable": true,
+   "claim_text": null
+  },
+  "pct": 6.15,
+  "route": "per_serving",
+  "latency_s": 20.67,
+  "cost_usd": 0.0065,
+  "front_remote": "https://images.openfoodfacts.org/images/products/004/240/006/9386/front_en.11.400.jpg",
+  "nutrition_remote": "https://images.openfoodfacts.org/images/products/004/240/006/9386/nutrition_en.13.400.jpg"
+ },
+ {
+  "id": "CCR002",
+  "label": "Inside the abstain zone",
+  "name": "Breakfast Muesli",
+  "front": "examples/CCR002-front.jpg",
+  "nutrition": "examples/CCR002-nutrition.jpg",
+  "source": "https://world.openfoodfacts.org/product/4008569008136",
+  "read": {
+   "protein_per_100g": 11.0,
+   "energy_kcal_per_100g": 368,
+   "protein_per_serving_g": null,
+   "energy_kcal_per_serving": null,
+   "serving_size_g": null,
+   "evidence_quotes": [
+    "Energie / energy 1549 kJ/368 kcal",
+    "Eiweiß / protein 11,0g"
+   ],
+   "readable": true,
+   "claim_text": null
+  },
+  "pct": 11.96,
+  "route": "per100_zone_abstain",
+  "latency_s": 5.8,
+  "cost_usd": 0.0015,
+  "front_remote": "https://images.openfoodfacts.org/images/products/400/856/900/8136/front_fr.3.400.jpg",
+  "nutrition_remote": "https://images.openfoodfacts.org/images/products/400/856/900/8136/nutrition_en.11.400.jpg"
+ },
+ {
+  "id": "CCR004",
+  "label": "Table not readable",
+  "name": "pasta",
+  "front": "examples/CCR004-front.jpg",
+  "nutrition": "examples/CCR004-nutrition.jpg",
+  "source": "https://world.openfoodfacts.org/product/9310146972538",
+  "read": {
+   "protein_per_100g": null,
+   "energy_kcal_per_100g": null,
+   "protein_per_serving_g": null,
+   "energy_kcal_per_serving": null,
+   "serving_size_g": null,
+   "evidence_quotes": [],
+   "readable": false,
+   "claim_text": null
+  },
+  "pct": null,
+  "route": "unreadable",
+  "latency_s": 4.85,
+  "cost_usd": 0.0008,
+  "front_remote": "https://images.openfoodfacts.org/images/products/931/014/697/2538/front_en.23.400.jpg",
+  "nutrition_remote": "https://images.openfoodfacts.org/images/products/931/014/697/2538/nutrition_en.25.400.jpg"
+ }
+]

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+qa/
+.secrets/
+.wrangler/
+.dev.vars

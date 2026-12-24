@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimCheck. Does the pack earn its protein claim?</title>
+<meta name="description" content="ClaimCheck audits a source of protein claim against the EU 12 percent energy threshold, with an explicit abstain zone for printed rounding.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23ffd23f'/%3E%3Ctext x='32' y='44' font-size='36' font-weight='900' text-anchor='middle' fill='%2314213d'%3EC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--paper:#fffdf4;--ink:#14213d;--eu:#003399;--butter:#ffd23f;--red:#b3261e;--green:#146c2e;--grey:#5b6472;--line:#14213d}
+*{box-sizing:border-box;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 "Avenir Next",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--eu);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:6px solid var(--ink);display:flex;align-items:center;gap:12px;padding:10px 16px}
+.logo{font-weight:900;letter-spacing:.02em;font-size:22px;text-transform:uppercase}
+.logo b{background:var(--butter);padding:0 6px;border:2px solid var(--ink)}
+.tag{font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.14em}
+#menuBtn{margin-left:auto;width:48px;height:48px;border:3px solid var(--ink);background:var(--butter);display:grid;place-items:center}
+#menuBtn span{display:block;width:24px;height:3px;background:var(--ink);margin:2.5px 0}
+nav{display:none;border-bottom:6px solid var(--ink);background:var(--eu)}
+nav.open{display:block}
+nav button{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff44;color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.1em;padding:16px;font-size:18px}
+main{max-width:880px;margin:0 auto;padding:20px 16px 64px}
+.view{display:none}.view.on{display:block}
+h1{font-size:clamp(34px,9vw,64px);line-height:.98;text-transform:uppercase;font-weight:900;letter-spacing:-.01em}
+h1 .hl{background:var(--butter);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 8px}
+.lede{font-size:19px;margin:14px 0 6px;max-width:34em}
+.rule{border:0;border-top:10px solid var(--ink);margin:22px 0}
+.rule.thin{border-top-width:3px}
+.label-frame{border:4px solid var(--ink);padding:16px;background:#fff}
+.label-frame h2{font-size:15px;text-transform:uppercase;letter-spacing:.16em;border-bottom:8px solid var(--ink);padding-bottom:8px}
+.scale{position:relative;height:44px;border:3px solid var(--ink);margin:26px 0 8px;background:linear-gradient(90deg,#f3e9d2 0 55%,#fff 65%,#dce8d8 65%)}
+.zone{position:absolute;left:55%;width:10%;top:0;bottom:0;background:repeating-linear-gradient(45deg,var(--butter) 0 6px,#fff 6px 12px);border-left:2px dashed var(--ink);border-right:2px dashed var(--ink)}
+.thresh{position:absolute;left:60%;top:-10px;bottom:-10px;width:4px;background:var(--eu)}
+.marker{position:absolute;top:-16px;width:0;height:0;border:10px solid transparent;border-top:14px solid var(--red);transform:translateX(-10px);display:none}
+.scale-cap{display:flex;justify-content:space-between;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--grey)}
+.zone-note{font-weight:700}
+.slots{display:grid;gap:14px;margin:18px 0}
+@media(min-width:640px){.slots{grid-template-columns:1fr 1fr}}
+.slot{border:3px dashed var(--ink);background:#fff;padding:16px;text-align:left;width:100%;min-height:150px}
+.slot strong{display:block;text-transform:uppercase;letter-spacing:.1em}
+.slot small{color:var(--grey)}
+.slot img{width:100%;height:180px;object-fit:cover;border:2px solid var(--ink);margin-top:10px}
+.slot.filled{border-style:solid}
+.cta{width:100%;background:var(--eu);color:#fff;border:4px solid var(--ink);padding:18px;font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;box-shadow:6px 6px 0 var(--ink)}
+.cta:disabled{background:#9aa3b2;box-shadow:none;cursor:not-allowed}
+.cta:active:not(:disabled){transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.status{margin:16px 0;padding:14px;border:3px solid var(--ink);background:#fff;display:none}
+.status.on{display:block}
+.status.err{background:#fdeceb;border-color:var(--red)}
+.spinner{width:22px;height:22px;border:4px solid var(--butter);border-top-color:var(--ink);border-radius:50%;animation:spin .8s linear infinite;display:inline-block;vertical-align:-6px;margin-right:10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+#result{display:none;margin-top:26px}
+#result.on{display:block}
+.stamp{display:inline-block;font-size:clamp(26px,7vw,44px);font-weight:900;text-transform:uppercase;border:5px solid currentColor;padding:4px 14px;transform:rotate(-2deg)}
+.stamp.meets{color:var(--green)}.stamp.fails{color:var(--red)}.stamp.abstain{color:#8a6d00}
+.bigpct{font-size:clamp(56px,16vw,110px);font-weight:900;line-height:1}
+.rows{border-top:8px solid var(--ink);margin-top:14px}
+.row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:2px solid var(--ink)}
+.row span:first-child{text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--grey)}
+.row b{text-align:right;font-variant-numeric:tabular-nums}
+.quotes{margin:12px 0;padding-left:18px}
+.forward{margin-top:18px;border:3px solid var(--ink);background:var(--butter);padding:16px}
+.forward p{font-weight:700;white-space:pre-wrap}
+.forward button{margin-top:12px;background:var(--ink);color:#fff;border:0;padding:13px 18px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.examples{display:grid;gap:14px;margin-top:18px}
+@media(min-width:640px){.examples{grid-template-columns:1fr 1fr}}
+.ex{border:3px solid var(--ink);background:#fff;padding:0;text-align:left;overflow:hidden}
+.ex img{width:100%;height:170px;object-fit:cover;display:block;border-bottom:3px solid var(--ink)}
+.ex div{padding:12px 14px}
+.ex strong{text-transform:uppercase;letter-spacing:.06em}
+.ex small{color:var(--grey);display:block}
+table{width:100%;border-collapse:collapse;margin:16px 0;font-variant-numeric:tabular-nums}
+th,td{border-bottom:2px solid var(--ink);padding:10px 6px;text-align:left;vertical-align:top}
+th{text-transform:uppercase;font-size:12px;letter-spacing:.1em}
+.kill{color:var(--red);font-weight:900}.pass{color:var(--green);font-weight:900}
+.steps{counter-reset:s;padding:0;list-style:none}
+.steps li{counter-increment:s;padding:14px 0 14px 58px;position:relative;border-bottom:2px solid var(--ink)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:40px;height:40px;border:3px solid var(--ink);background:var(--butter);display:grid;place-items:center;font-weight:900}
+footer{border-top:10px solid var(--ink);padding:18px 16px;color:var(--grey);font-size:14px;max-width:880px;margin:0 auto}
+a{color:var(--eu)}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="logo">Claim<b>Check</b></div><div class="tag">Protein claim audit</div></div>
+  <button id="menuBtn" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+</header>
+<nav id="menu" aria-label="Sections">
+  <button data-view="check">Check a pack</button>
+  <button data-view="examples">Examples</button>
+  <button data-view="eval">Evaluation</button>
+  <button data-view="how">How it works</button>
+</nav>
+<main>
+<section class="view on" id="view-check">
+  <h1>Does the pack earn its <span class="hl">protein claim?</span></h1>
+  <p class="lede">In the EU, <strong>source of protein</strong> means at least 12% of energy comes from protein. Photograph the claim and the nutrition table. ClaimCheck reads the printed numbers and does the maths in the open.</p>
+  <div class="label-frame">
+    <h2>The threshold, and the honest gap around it</h2>
+    <div class="scale" aria-hidden="true"><div class="zone"></div><div class="thresh"></div><div class="marker" id="marker"></div></div>
+    <div class="scale-cap"><span>0%</span><span class="zone-note">11 to 13% abstain zone</span><span>20%+</span></div>
+    <p>Printed numbers are rounded. Near 12%, rounding alone can flip the answer, so ClaimCheck refuses to call it inside the hatched zone.</p>
+  </div>
+  <div class="slots">
+    <button class="slot" id="slotFront"><strong>1. Front of pack</strong><small>The side with the protein claim. Tap to add a photo.</small></button>
+    <button class="slot" id="slotNutrition"><strong>2. Nutrition table</strong><small>Protein and energy must be readable. Tap to add a photo.</small></button>
+  </div>
+  <input type="file" id="fileFront" accept="image/*" hidden>
+  <input type="file" id="fileNutrition" accept="image/*" hidden>
+  <button class="cta" id="checkBtn" disabled>Check the claim</button>
+  <div class="status" id="status" role="status" aria-live="polite"></div>
+  <div id="result" aria-live="polite"></div>
+</section>
+
+<section class="view" id="view-examples">
+  <h1>Try one now</h1>
+  <p class="lede">Real packs from Open Food Facts, checked during evaluation. Results are cached, so these open instantly and cost nothing.</p>
+  <div class="examples" id="examples"></div>
+  <div id="exampleResult"></div>
+</section>
+
+<section class="view" id="view-eval">
+  <h1>Evaluation, including the failure</h1>
+  <p class="lede">Three frozen folds of Open Food Facts packs. The middle one killed the first design. It stays published.</p>
+  <table>
+    <tr><th>Fold</th><th>Result</th><th>Numbers</th></tr>
+    <tr><td>Spike, 80 packs with a wide margin from the threshold</td><td class="pass">PASS</td><td>93.8% verdict accuracy, 5.0% abstain, 0 false positives, 1 false negative. Median 6.1 s, $0.1318 total.</td></tr>
+    <tr><td>Confirmation, 100 fresh packs, 70 of them borderline</td><td class="kill">KILL</td><td>85.0% accuracy against a 90% gate, 9.0% abstain, 2 false positives and 4 false negatives, all borderline. Median 6.3 s, $0.2174 total.</td></tr>
+    <tr><td>Abstain zone design, 100 fresh packs, 26 inside the zone</td><td class="pass">PASS</td><td>68 answered, 100% of answered verdicts correct, 0 false verdicts, 32.0% abstain. Median 5.6 s, $0.1767 total, about $0.0018 per check.</td></tr>
+  </table>
+  <p>The lesson was printed rounding. Without the zone, the same readings scored 90 of 92 readable packs. With the zone, ClaimCheck answers less often and has not yet answered wrong on a fresh fold. Coverage is the price: about a third of borderline-heavy packs get an abstain, and the share on a real shelf is still unmeasured.</p>
+</section>
+
+<section class="view" id="view-how">
+  <h1>How it works</h1>
+  <ol class="steps">
+    <li><strong>Retake gate.</strong> Tiny, blank, or very dark photos are rejected on the spot, before any model call.</li>
+    <li><strong>The model only reads.</strong> Nemotron 3.5 Super VL on Nebius Token Factory transcribes the claim and the printed protein and energy numbers, with exact quotes as evidence.</li>
+    <li><strong>Code decides.</strong> Protein energy share is 4 kcal per gram of protein over total energy. Above 13% meets the threshold, below 11% does not, inside the zone ClaimCheck abstains.</li>
+    <li><strong>You get the bundle.</strong> Verdict, percentage, printed numbers, quotes, latency, and cost per check on one screen, plus a card you can forward.</li>
+  </ol>
+  <hr class="rule thin">
+  <p>ClaimCheck checks one claim against one threshold using printed numbers. It never says a food is safe, healthy, or legally compliant in absolute terms. Photos are sent to Nebius Token Factory for reading and are not stored by this app.</p>
+</section>
+</main>
+<footer>ClaimCheck. Model nvidia/Nemotron-3.5-Super-VL hosted on Nebius Token Factory. Example photos from Open Food Facts contributors, CC BY-SA 3.0. Threshold: EU nutrition claims, source of protein at 12% of energy.</footer>
+
+<script>
+const $=s=>document.querySelector(s);
+const menu=$("#menu"),menuBtn=$("#menuBtn");
+menuBtn.onclick=()=>{const open=menu.classList.toggle("open");menuBtn.setAttribute("aria-expanded",open);menuBtn.setAttribute("aria-label",open?"Close menu":"Open menu")};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="view-"+b.dataset.view));
+  menu.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");window.scrollTo(0,0);
+});
+const photos={front:null,nutrition:null};
+function wire(slotId,fileId,key,label){
+  const slot=$(slotId),file=$(fileId);
+  slot.onclick=()=>file.click();
+  file.onchange=()=>{
+    const f=file.files[0];if(!f)return;
+    const img=new Image();
+    img.onload=()=>{
+      const c=document.createElement("canvas"),max=1400,s=Math.min(1,max/Math.max(img.width,img.height));
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      photos[key]=c.toDataURL("image/jpeg",0.85);
+      slot.classList.add("filled");
+      slot.innerHTML="<strong>"+label+"</strong><small>Tap to replace.</small>";
+      const prev=document.createElement("img");prev.src=photos[key];prev.alt=label+" photo preview";slot.appendChild(prev);
+      $("#checkBtn").disabled=!(photos.front&&photos.nutrition);
+      setStatus("");
+    };
+    img.onerror=()=>setStatus("That file is not a readable image. Choose a JPG or PNG photo.",true);
+    img.src=URL.createObjectURL(f);
+  };
+}
+wire("#slotFront","#fileFront","front","1. Front of pack");
+wire("#slotNutrition","#fileNutrition","nutrition","2. Nutrition table");
+function setStatus(html,err){
+  const st=$("#status");st.innerHTML=html;st.className="status"+(html?" on":"")+(err?" err":"");
+}
+const VERDICTS={
+  meets:["Meets the threshold","The printed numbers put protein above the abstain zone, so this pack clears the EU 12% source of protein threshold on its own label."],
+  fails:["Below the threshold","The printed numbers put protein below the abstain zone, so this pack does not clear the EU 12% source of protein threshold on its own label."],
+  abstain:["No verdict","ClaimCheck will not call this one."]
+};
+const REASONS={
+  zone:"The result lands inside the 11 to 13% abstain zone. Printed rounding alone could move it across 12%, so a verdict would be a coin flip dressed as certainty.",
+  unreadable:"The nutrition table could not be read with confidence. Retake it flat, close, and in bright light.",
+  insufficient:"The table did not print both protein and energy in a usable form, so the share cannot be computed from the label."
+};
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderResult(data,target){
+  const d=data.decision,r=data.read||{};
+  const [title,line]=VERDICTS[d.verdict];
+  const pct=d.pct==null?"":d.pct.toFixed(1)+"%";
+  const marker=$("#marker");
+  if(d.pct!=null){marker.style.display="block";marker.style.left=Math.min(100,d.pct/20*100)+"%"}
+  const rows=[
+    ["Printed claim",r.claim_text||"None read on the front"],
+    ["Protein",d.protein_g!=null?d.protein_g+" g":"Not usable"],
+    ["Energy",d.energy_kcal!=null?d.energy_kcal+" kcal":"Not usable"],
+    ["Basis",d.route||"None"],
+    ["EU threshold","12% of energy from protein"],
+    ["Abstain zone","11 to 13%"],
+    ["Reader","Nemotron 3.5 Super VL, Nebius Token Factory"],
+    ["Time and cost",data.latency_s+" s, $"+Number(data.cost_usd).toFixed(4)+(data.cached?" cached":"")]
+  ].map(([k,v])=>'<div class="row"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></div>').join("");
+  const quotes=(r.evidence_quotes||[]).map(q=>"<li>"+esc(q)+"</li>").join("");
+  const forward="ClaimCheck: "+title+(pct?" at "+pct+" of energy from protein":"")+". EU source of protein threshold is 12%, abstain zone 11 to 13%. "+(REASONS[d.reason]||line);
+  target.innerHTML=
+    '<span class="stamp '+d.verdict+'">'+esc(title)+'</span>'+
+    (pct?'<div class="bigpct">'+pct+'</div><p>of energy from protein, from the printed numbers.</p>':"")+
+    "<p>"+esc(REASONS[d.reason]||line)+"</p>"+
+    '<div class="rows">'+rows+"</div>"+
+    (quotes?'<p style="margin-top:14px"><strong>Printed evidence</strong></p><ul class="quotes">'+quotes+"</ul>":"")+
+    '<div class="forward"><p>'+esc(forward)+'</p><button type="button">Copy forward card</button></div>';
+  target.classList.add("on");
+  const btn=target.querySelector(".forward button");
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(forward);btn.textContent="Copied"}
+    catch(e){btn.textContent="Copy failed, select the text above"}
+  };
+  target.scrollIntoView({behavior:"smooth",block:"start"});
+}
+$("#checkBtn").onclick=async()=>{
+  const btn=$("#checkBtn");btn.disabled=true;
+  setStatus('<span class="spinner"></span>Reading both photos on Nebius Token Factory. This takes a few seconds.');
+  $("#result").classList.remove("on");$("#result").innerHTML="";
+  try{
+    const res=await fetch("/api/check",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(photos)});
+    const data=await res.json();
+    if(!res.ok){setStatus(esc(data.error||"Something failed. Try again."),true);return}
+    setStatus("");
+    renderResult(data,$("#result"));
+  }catch(e){
+    setStatus("Could not reach the ClaimCheck server. Check the connection and try again.",true);
+  }finally{btn.disabled=!(photos.front&&photos.nutrition)}
+};
+function decideLocal(read){
+  if(!read||!read.readable)return{verdict:"abstain",reason:"unreadable",pct:null,route:null};
+  let p=read.protein_per_100g,e=read.energy_kcal_per_100g,route="per 100 g";
+  if(p==null||!e){p=read.protein_per_serving_g;e=read.energy_kcal_per_serving;route="per serving"}
+  if(p==null||!e)return{verdict:"abstain",reason:"insufficient",pct:null,route:null};
+  const pct=4*p/e*100;
+  if(pct>=11&&pct<=13)return{verdict:"abstain",reason:"zone",pct,route,protein_g:p,energy_kcal:e};
+  return{verdict:pct>13?"meets":"fails",reason:"outside_zone",pct,route,protein_g:p,energy_kcal:e};
+}
+fetch("examples.json").then(r=>r.json()).then(list=>{
+  const wrap=$("#examples");
+  list.forEach(ex=>{
+    const b=document.createElement("button");b.className="ex";
+    b.innerHTML='<img src="'+esc(ex.front)+'" alt="Front of '+esc(ex.name)+'" loading="lazy"><div><strong>'+esc(ex.name)+'</strong><small>'+esc(ex.label)+'. Tap for the cached result.</small></div>';
+    b.onclick=()=>renderResult({read:ex.read,decision:decideLocal(ex.read),
+      latency_s:ex.latency_s,cost_usd:ex.cost_usd,cached:true},$("#exampleResult"));
+    wrap.appendChild(b);
+  });
+}).catch(()=>{$("#examples").innerHTML="<p>Examples could not load. The live check still works.</p>"});
+</script>
+</body>
+</html>
